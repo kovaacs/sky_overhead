@@ -53,13 +53,9 @@
 // won't connect to Wi-Fi; it will retry on the next timer wake.
 RuntimeConfig runtime;
 
-// Unit preferences — also loaded from config.txt.
-// Defaults: aviation height (ft/FL), km/h, Celsius.
-
-
 // ============================ CONSTANTS =============================
 static const char* API_HOST   = "api.adsb.lol";   // or "api.airplanes.live"
-static const char* USER_AGENT = "reTerminal-E1001-SkyOverhead/3.0";
+static const char* USER_AGENT = "reTerminal-E1001-SkyOverhead/3.1 (+https://github.com/kovaacs/sky_overhead)";
 
 namespace pin {
   constexpr int BAT_ADC    = 1;    // battery voltage sense
@@ -76,6 +72,7 @@ namespace pin {
 
 namespace timing {
   constexpr uint32_t RETRY_SECONDS  = 45;          // after a failed fetch or no-clock sleep
+  constexpr uint32_t ROUTE_REUSE_SECONDS = 1800;   // reuse a fetched route for the same flight
   constexpr uint32_t WIFI_TIMEOUT   = 20000;       // connect attempt (ms)
   constexpr uint32_t HTTP_TIMEOUT   = 10000;     // per request (ms)
   constexpr int      GHOST_CLEAN_EVERY = 20;     // full white flush every N redraws
@@ -128,7 +125,6 @@ namespace ui {
 
 }
 
-// All settings — loaded from config.txt on the SD card.
 // State that survives deep sleep but not a power cycle.
 RTC_DATA_ATTR char     rtcSig[352]     = "";   // signature of what's on screen
 RTC_DATA_ATTR char     rtcLastSeen[96] = "";   // airline/callsign of last plane
@@ -148,6 +144,7 @@ RTC_DATA_ATTR double   rtcLastVrateFpm = 0;
 RTC_DATA_ATTR bool     rtcLastHasGs = false;
 RTC_DATA_ATTR bool     rtcLastHasVrate = false;
 RTC_DATA_ATTR time_t   rtcLastRefreshEpoch = 0; // last physical display update
+RTC_DATA_ATTR time_t   rtcLastRouteEpoch = 0;   // last successful route lookup
 RTC_DATA_ATTR uint16_t rtcRedraws      = 0;    // for periodic ghost-clean
 RTC_DATA_ATTR uint8_t  rtcDemoStep     = 0;    // rotates demo screens
 
@@ -351,7 +348,8 @@ static FetchResult fetchOverhead(Plane& best, String& source) {
   return fetchPublicThenLocalSource(best, fetchPublicOverhead, fetchLocalOverhead, source);
 }
 
-// tar1090 routeset: route lookup by callsign plus live aircraft position.
+// adsb.im routeset: route lookup by callsign plus live aircraft position.
+// The API requires plain HTTP and a contactable User-Agent.
 static void fetchRoute(Plane& p) {
   if (!p.callsign.length()) return;
 
@@ -364,7 +362,7 @@ static void fetchRoute(Plane& p) {
   serializeJson(bodyDoc, body);
 
   JsonDocument doc;
-  if (!httpJson("https://adsb.im/api/0/routeset", doc, nullptr, &body)) {
+  if (!httpJson("http://adsb.im/api/0/routeset", doc, nullptr, &body)) {
     return;
   }
 
@@ -500,7 +498,7 @@ static void logLiveScreen(
   entry["screen"] = p.found ? "live" : (hasRetainedAircraft(retained) ? "retained" : "clear");
   entry["demo"] = cfg.demo;
   entry["header"] = "SKY OVERHEAD";
-  if (batt >= 0) entry["battery_percent"] = batt;
+  entry["battery_percent"] = batt;
   entry["left"]["title"] = left.title;
   entry["left"]["title_fallback"] = left.titleFallback;
   entry["left"]["line1"] = left.line1;
@@ -535,7 +533,7 @@ static void logNightScreen(uint16_t wakeMinute, int batt, const String& refreshe
   entry["screen"] = "night";
   entry["demo"] = cfg.demo;
   entry["header"] = "SKY OVERHEAD";
-  if (batt >= 0) entry["battery_percent"] = batt;
+  entry["battery_percent"] = batt;
   entry["title"] = "Sleeping";
   entry["subtitle"] = "Screen refresh paused";
   entry["wake"] = wake;
@@ -616,7 +614,7 @@ void setup() {
   // Quiet hours: show a sleep screen, skip the fetch, then sleep until morning.
   if (isNightNow()) {
     int batt = batteryPct();
-    int lowBucket = (batt >= 0 && batt < 15) ? 1 : 0;
+    int lowBucket = batt < 15 ? 1 : 0;
     char sig[32];
     snprintf(sig, sizeof(sig), "N|%u|%d", cfg.nightEnd, lowBucket);
     time_t now = currentEpoch();
@@ -651,9 +649,18 @@ void setup() {
   bool routeSourceUsed = false;
   bool retainedRouteUsed = false;
   if (got) {
-    fetchRoute(p);
-    routeSourceUsed = p.routeOk;
-    retainedRouteUsed = applyRetainedRouteIfSame(p, retainedStateFromRtc());
+    // adsb.im asks for sparse requests: reuse a recently fetched route for the
+    // same flight, and fall back to the retained route if a lookup fails.
+    time_t routeNow = currentEpoch();
+    if (routeReuseFresh(timing::ROUTE_REUSE_SECONDS, routeNow, rtcLastRouteEpoch)) {
+      routeSourceUsed = applyRetainedRouteIfSame(p, retainedStateFromRtc());
+    }
+    if (!routeSourceUsed) {
+      fetchRoute(p);
+      routeSourceUsed = p.routeOk;
+      if (p.routeOk) rtcLastRouteEpoch = routeNow;
+      else retainedRouteUsed = applyRetainedRouteIfSame(p, retainedStateFromRtc());
+    }
   }
   String sourceText = dataSourceText(aircraftSource, routeSourceUsed, retainedRouteUsed);
   RetainedAircraftState retainedState = retainedStateFromRtc();
@@ -668,7 +675,7 @@ void setup() {
 
   // Repaint immediately on identity, static metadata, or display-state changes.
   // Telemetry and climate update opportunistically or when MAX_REFRESH is due.
-  int lowBucket = (batt >= 0 && batt < 15) ? 1 : 0;
+  int lowBucket = batt < 15 ? 1 : 0;
   String sig = got ? foundRenderSignature(p, lowBucket)
                    : emptyRenderSignature(retainedStateFromRtc(), lowBucket);
   sig += "|U|";

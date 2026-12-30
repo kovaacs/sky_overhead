@@ -88,7 +88,7 @@ If the public source successfully reports an empty sky, the local receiver is no
 
 Configuration is read from the microSD card. `config.txt` is ignored by Git to reduce the risk of publishing it accidentally, and the firmware does not send the Wi-Fi password to a data provider.
 
-The configured observer latitude and longitude are included in requests to `adsb.lol`. The optional local ADS-B receiver is queried only after a failed public aircraft request. Aircraft position and callsign are sent to `adsb.im` for route lookup.
+The configured observer latitude and longitude are included in requests to `adsb.lol`. The optional local ADS-B receiver is queried only after a failed public aircraft request. Aircraft position and callsign are sent to `adsb.im` for route lookup **unencrypted over plain HTTP**, as its API requires, with a User-Agent naming this project's repository. Because the nearest aircraft is close to the observer, anyone on the network path can infer the approximate observer location from these requests and could alter the route response. A route fetched within the last 30 minutes is reused for the same flight instead of being looked up again.
 
 HTTPS certificate verification is disabled in the current firmware to accommodate the embedded networking stack. Do not treat aircraft or route data as authenticated or safety-critical information.
 

@@ -19,8 +19,7 @@ static inline String normalizeAircraftLinkId(const String& raw, size_t maxLength
 
   for (size_t i = 0; i < normalized.length(); i++) {
     char c = normalized[i];
-    bool allowed = (c >= 'A' && c <= 'Z')
-                || (c >= 'a' && c <= 'z')
+    bool allowed = (c >= 'a' && c <= 'z')
                 || (c >= '0' && c <= '9')
                 || c == '-';
     if (!allowed) return "";

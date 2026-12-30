@@ -30,6 +30,11 @@ static inline bool periodicRefreshDue(uint32_t interval, long now, long lastRefr
   return now >= lastRefresh && (uint32_t)(now - lastRefresh) >= interval;
 }
 
+static inline bool routeReuseFresh(uint32_t interval, long now, long lastFetch) {
+  if (now <= 0 || lastFetch <= 0 || now < lastFetch) return false;
+  return (uint32_t)(now - lastFetch) < interval;
+}
+
 static inline void rememberLastSeen(
   RetainedAircraftState& state,
   const Plane& p,
@@ -88,6 +93,7 @@ static inline bool applyRetainedRouteIfSame(Plane& p, const RetainedAircraftStat
   if (routeKey(p) != state.lastRouteKey) return false;
   p.fromCode = state.lastFrom;
   p.toCode = state.lastTo;
+  if (!p.airline.length()) p.airline = state.lastAirline;
   return p.fromCode.length() || p.toCode.length();
 }
 

@@ -12,6 +12,12 @@ int main() {
   expectTrue("periodic refresh waits for interval", !periodicRefreshDue(300, 1000, 800));
   expectTrue("periodic refresh due at interval", periodicRefreshDue(300, 1000, 700));
 
+  expectTrue("route reuse needs clock", !routeReuseFresh(1800, 0, 100));
+  expectTrue("route reuse needs fetch time", !routeReuseFresh(1800, 1000, 0));
+  expectTrue("route reuse within window", routeReuseFresh(1800, 100 + 29 * 60, 100));
+  expectTrue("route reuse expires", !routeReuseFresh(1800, 100 + 31 * 60, 100));
+  expectTrue("route reuse ignores clock going back", !routeReuseFresh(1800, 50, 100));
+
   RetainedAircraftState state;
   Plane p = samplePlane();
   rememberLastSeen(state, p, "adsb.lol & adsb.im");
@@ -25,9 +31,11 @@ int main() {
   retained.routeOk = false;
   retained.fromCode = "";
   retained.toCode = "";
+  retained.airline = "";
   expectTrue("retained route applied", applyRetainedRouteIfSame(retained, state));
   expectEqual("retained from", retained.fromCode, "MUC");
   expectEqual("retained to", retained.toCode, "BUD");
+  expectEqual("retained airline", retained.airline, "Lufthansa");
 
   Plane other = retained;
   other.callsign = "OTHER";

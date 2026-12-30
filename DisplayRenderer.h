@@ -30,7 +30,6 @@ static inline void drawIconCentered(char glyph, int cx, int cy, uint8_t nativeSi
 }
 
 static inline void batteryGlyph(int x, int y, int pct) {
-  if (pct < 0) return;
   char glyph = icon::BATTERY_EMPTY;
   if (pct >= 85) glyph = icon::BATTERY_FULL;
   else if (pct >= 45) glyph = icon::BATTERY_MEDIUM;

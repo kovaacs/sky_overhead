@@ -1,13 +1,13 @@
 # Pin the base image and Debian package snapshot together when updating tools.
-FROM python:3.15-slim-bookworm@sha256:4e03260adeeebafccd084f3584e6b84823aba5651cfb53ef8a078ed441ddf9cd AS toolchain
+FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS toolchain
 
 ARG TARGETARCH
 RUN test "$TARGETARCH" = arm64
 
 RUN rm /etc/apt/sources.list.d/debian.sources \
     && printf '%s\n' \
-      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261029T000000Z bookworm main' \
-      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261029T000000Z bookworm-security main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261229T000000Z bookworm main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261229T000000Z bookworm-security main' \
       > /etc/apt/sources.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -16,9 +16,9 @@ RUN rm /etc/apt/sources.list.d/debian.sources \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL --retry 3 \
-      https://github.com/arduino/arduino-cli/releases/download/v1.5.1/arduino-cli_1.5.1_Linux_ARM64.tar.gz \
+      https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_Linux_ARM64.tar.gz \
       -o /tmp/arduino-cli.tar.gz \
-    && printf '%s\n' '1e69e077479f300614d4551334e0a33f08ee40b04315d83b8e7e0e94f0d0ee62  /tmp/arduino-cli.tar.gz' | sha256sum -c - \
+    && printf '%s\n' '99d1399218d0ff6979356c922a90758829537ca69835dc0cd85244cf6bb985c6  /tmp/arduino-cli.tar.gz' | sha256sum -c - \
     && tar -xzf /tmp/arduino-cli.tar.gz -C /usr/local/bin arduino-cli \
     && rm /tmp/arduino-cli.tar.gz
 
