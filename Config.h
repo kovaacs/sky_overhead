@@ -49,8 +49,10 @@ static inline String lowerValue(String s) {
   return s;
 }
 
-static inline int stringToInt(const char* s) {
-  return (int)strtol(s, nullptr, 10);
+static inline int stringToInt(const char* s, int fallback = 0) {
+  char* end = nullptr;
+  long parsed = strtol(s, &end, 10);
+  return end == s ? fallback : (int)parsed;
 }
 
 static inline bool parseDoubleStrict(const String& s, double& value) {
@@ -162,7 +164,7 @@ static inline void applyConfigValue(Settings& cfg, RuntimeConfig& runtime, Strin
   }
   else if (key == "HEIGHT") cfg.height = (lowerValue(val) == "metric") ? HGT_METRIC : HGT_FTFL;
   else if (key == "TEMP") cfg.temp = (lowerValue(val) == "f") ? TEMP_F : TEMP_C;
-  else if (key == "RADIUS") cfg.radius = (uint16_t)std::clamp(stringToInt(val.c_str()), 1, (int)MAX_RADIUS_KM);
+  else if (key == "RADIUS") cfg.radius = (uint16_t)std::clamp(stringToInt(val.c_str(), cfg.radius), 1, (int)MAX_RADIUS_KM);
   else if (key == "NIGHT_MODE") {
     uint16_t start = 0, end = 0;
     cfg.night = parseNightMode(val, start, end);
@@ -171,7 +173,7 @@ static inline void applyConfigValue(Settings& cfg, RuntimeConfig& runtime, Strin
       cfg.nightEnd = end;
     }
   }
-  else if (key == "BUSY") cfg.busy = (uint16_t)std::clamp(stringToInt(val.c_str()), 15, 600);
+  else if (key == "BUSY") cfg.busy = (uint16_t)std::clamp(stringToInt(val.c_str(), cfg.busy), 15, 600);
   else if (key == "MAX_REFRESH") {
     int seconds = stringToInt(val.c_str());
     cfg.maxRefresh = seconds <= 0 ? 0 : (uint32_t)std::clamp(seconds, 60, 86400);
