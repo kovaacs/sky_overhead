@@ -18,6 +18,7 @@ struct RetainedAircraftState {
   String lastReg;
   String lastSource;
   double lastAltFt = 0;
+  double lastBaroAltFt = NAN;
   double lastGsKt = 0;
   double lastVrateFpm = 0;
   bool lastHasGs = false;
@@ -58,6 +59,7 @@ static inline void rememberLastSeen(
   state.lastType = p.typeDesc;
   state.lastReg = p.reg;
   state.lastAltFt = p.altFt;
+  state.lastBaroAltFt = p.baroAltFt;
   state.lastGsKt = p.gsKt;
   state.lastVrateFpm = p.vrateFpm;
   state.lastHasGs = p.hasGs;
@@ -72,6 +74,7 @@ static inline String retainedMotionText(
 ) {
   Plane p;
   p.altFt = state.lastAltFt;
+  p.baroAltFt = state.lastBaroAltFt;
   p.gsKt = state.lastGsKt;
   p.vrateFpm = state.lastVrateFpm;
   p.hasGs = state.lastHasGs;
