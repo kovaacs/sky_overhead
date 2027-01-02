@@ -13,7 +13,6 @@ inline Plane samplePlane() {
   p.hex = "3C65C2";
   p.callsign = "DLH4JA";
   p.category = "A3";
-  p.airline = "Lufthansa";
   p.fromCode = "MUC";
   p.toCode = "BUD";
   p.routeOk = true;

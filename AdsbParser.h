@@ -79,6 +79,8 @@ static inline FetchResult parseOverheadAircraft(
     best.slantKm = slantKm;
     best.hasGs = !a["gs"].isNull();
     best.gsKt = best.hasGs ? a["gs"].as<double>() : 0;
+    best.hasTrack = !a["track"].isNull();
+    best.trackDeg = best.hasTrack ? a["track"].as<double>() : 0;
     best.hasVrate = !a["baro_rate"].isNull();
     best.vrateFpm = best.hasVrate ? a["baro_rate"].as<double>() : 0;
   }

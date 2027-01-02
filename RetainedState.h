@@ -12,7 +12,6 @@ struct RetainedAircraftState {
   String lastRouteKey;
   String lastAircraft;
   String lastIdentity;
-  String lastAirline;
   String lastCategory;
   String lastType;
   String lastReg;
@@ -40,11 +39,11 @@ static inline void rememberLastSeen(
   const Plane& p,
   const String& source
 ) {
-  state.lastSeen = p.airline.length() ? p.airline : p.callsign;
-  state.lastAirline = p.airline;
+  state.lastSeen = p.callsign;
   String key = routeKey(p);
   if (p.routeOk) {
-    state.lastRouteKey = key;
+    // Without a key the route is never reused: the leg of a multi-stop route can change.
+    state.lastRouteKey = p.routeMultiStop ? String("") : key;
     state.lastFrom = p.fromCode;
     state.lastTo = p.toCode;
   } else if (key != state.lastRouteKey) {
@@ -93,14 +92,13 @@ static inline bool applyRetainedRouteIfSame(Plane& p, const RetainedAircraftStat
   if (routeKey(p) != state.lastRouteKey) return false;
   p.fromCode = state.lastFrom;
   p.toCode = state.lastTo;
-  if (!p.airline.length()) p.airline = state.lastAirline;
   return p.fromCode.length() || p.toCode.length();
 }
 
 static inline String foundRenderSignature(const Plane& p, int lowBucket) {
   char sig[320];
-  snprintf(sig, sizeof(sig), "A|%d|%s|%s|%s|%s|%s|%s|%s",
-           lowBucket, p.category.c_str(), p.airline.c_str(), aircraftIdentity(p).c_str(),
+  snprintf(sig, sizeof(sig), "A|%d|%s|%s|%s|%s|%s|%s",
+           lowBucket, p.category.c_str(), aircraftIdentity(p).c_str(),
            p.fromCode.c_str(), p.toCode.c_str(), aircraftLabel(p).c_str(), p.typeDesc.c_str());
   return String(sig);
 }
@@ -115,8 +113,8 @@ static inline String emptyRenderSignature(const RetainedAircraftState& state, in
   }
 
   char sig[320];
-  snprintf(sig, sizeof(sig), "A|%d|%s|%s|%s|%s|%s|%s|%s",
-           lowBucket, state.lastCategory.c_str(), state.lastAirline.c_str(),
+  snprintf(sig, sizeof(sig), "A|%d|%s|%s|%s|%s|%s|%s",
+           lowBucket, state.lastCategory.c_str(),
            state.lastIdentity.c_str(), state.lastFrom.c_str(), state.lastTo.c_str(),
            state.lastAircraft.c_str(), state.lastType.c_str());
   return String(sig);

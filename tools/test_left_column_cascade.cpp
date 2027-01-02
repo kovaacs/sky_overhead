@@ -12,7 +12,6 @@ static std::vector<std::string> visibleRows(const LeftColumnView& v) {
   std::vector<std::string> rows;
   if (!v.title.empty()) rows.push_back(v.title);
   if (!v.line1.empty()) rows.push_back(v.line1);
-  if (!v.line2.empty()) rows.push_back(v.line2);
   if (!v.position.empty()) rows.push_back(v.position);
   return rows;
 }
@@ -35,34 +34,27 @@ int main() {
   // display showed the same text twice instead of cascading the remaining rows.
   expectRows(
     "first two identical rows cascade",
-    { 0, 0, "A20N", "", "", "", "A20N", "Lufthansa", "FL330" },
-    { "A20N", "Lufthansa", "FL330" });
-
-  // The retained-aircraft screen had its own duplicate check. This keeps that
-  // behavior covered now that the rule lives in one shared helper.
-  expectRows(
-    "line1 and line2 identical rows cascade",
-    { 0, 0, "Aircraft", "", "", "", "DLH4JA", "DLH4JA", "FL330" },
-    { "Aircraft", "DLH4JA", "FL330" });
+    { 0, 0, "A20N", "", "", "", "A20N", "FL330" },
+    { "A20N", "FL330" });
 
   // Duplicate suppression should not depend on the rows being neighbors.
   expectRows(
     "non-adjacent duplicate rows cascade",
-    { 0, 0, "DLH4JA", "", "", "", "D-AINZ", "Lufthansa", "DLH4JA" },
-    { "DLH4JA", "D-AINZ", "Lufthansa" });
+    { 0, 0, "DLH4JA", "", "", "", "D-AINZ", "DLH4JA" },
+    { "DLH4JA", "D-AINZ" });
 
   // Match the sketch's aircraft-text normalization so harmless case/spacing
   // differences do not leak through as duplicate display rows.
   expectRows(
     "case and spacing normalized like sketch",
-    { 0, 0, "A 20N", "", "", "", "a20n", "DLH4JA", "FL330" },
-    { "A 20N", "DLH4JA", "FL330" });
+    { 0, 0, "A 20N", "", "", "", "a20n", "FL330" },
+    { "A 20N", "FL330" });
 
   // Guard against the helper getting too aggressive and hiding useful rows.
   expectRows(
     "distinct rows stay visible",
-    { 0, 0, "A20N", "", "", "", "DLH4JA", "Lufthansa", "FL330" },
-    { "A20N", "DLH4JA", "Lufthansa", "FL330" });
+    { 0, 0, "A20N", "", "", "", "DLH4JA", "FL330" },
+    { "A20N", "DLH4JA", "FL330" });
 
   std::cout << "left column cascade tests passed\n";
   return 0;

@@ -156,7 +156,6 @@ static inline bool hasRoute(const LeftColumnView& v) {
 static inline int leftTextRowCount(const LeftColumnView& v) {
   int count = 0;
   if (v.line1.length()) count++;
-  if (v.line2.length()) count++;
   if (hasRoute(v)) count++;
   if (v.position.length()) count++;
   return count;
@@ -262,10 +261,6 @@ static inline void drawLeftColumn(LeftColumnView v) {
 
   if (v.line1.length()) {
     drawLeftText(cx, y + ui::LEFT_ROW_H / 2, v.line1, &FreeSans18pt7b);
-    y += ui::LEFT_ROW_H;
-  }
-  if (v.line2.length()) {
-    drawLeftText(cx, y + ui::LEFT_ROW_H / 2, v.line2, &FreeSans18pt7b);
     y += ui::LEFT_ROW_H;
   }
   if (hasRoute(v)) {

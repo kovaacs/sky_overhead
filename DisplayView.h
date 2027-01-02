@@ -21,7 +21,6 @@ struct LeftColumnView {
   String routeFrom;
   String routeTo;
   String line1;
-  String line2;
   String position;
 };
 
@@ -34,7 +33,7 @@ static inline String frameFooterSourceText(const String& sourceText) {
 }
 
 static inline void cascadeDuplicateLines(LeftColumnView& v) {
-  String* lines[] = { &v.title, &v.line1, &v.line2, &v.position };
+  String* lines[] = { &v.title, &v.line1, &v.position };
   const uint8_t lineCount = sizeof(lines) / sizeof(lines[0]);
 
   for (uint8_t i = 0; i < lineCount; i++) {
@@ -63,7 +62,6 @@ static inline LeftColumnView makeLiveAircraftView(
   v.routeFrom = p.fromCode;
   v.routeTo = p.toCode;
   v.line1 = aircraftIdentity(p);
-  v.line2 = p.airline;
   v.position = motionText(p, height, speed);
   cascadeDuplicateLines(v);
   return v;
@@ -96,7 +94,6 @@ static inline LeftColumnView makeRetainedAircraftView(
   v.title = retained.lastType.length() ? retained.lastType : retained.lastAircraft;
   if (!v.title.length()) v.title = "Aircraft";
   v.line1 = retained.lastIdentity.length() ? retained.lastIdentity : retained.lastSeen;
-  v.line2 = retained.lastAirline;
   v.routeFrom = retained.lastFrom;
   v.routeTo = retained.lastTo;
   v.position = retainedMotionText(retained, height, speed);

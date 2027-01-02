@@ -18,13 +18,15 @@ enum HeightUnit { HGT_FTFL = 0, HGT_METRIC = 1 };
 struct Plane {
   bool found = false;
   bool hasGs = false;
+  bool hasTrack = false;
   bool hasVrate = false;
   bool routeOk = false;
-  String callsign, hex, category, typeCode, typeDesc, reg, airline;
+  bool routeMultiStop = false;
+  String callsign, hex, category, typeCode, typeDesc, reg;
   String fromCode, toCode;
   double lat = 0, lon = 0, altFt = 0;
   double slantKm = 0;
-  double gsKt = 0, vrateFpm = 0;
+  double gsKt = 0, trackDeg = 0, vrateFpm = 0;
 };
 
 static inline String trimCopy(String s) {

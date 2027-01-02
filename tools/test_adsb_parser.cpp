@@ -13,7 +13,7 @@ int main() {
       {"hex":"GROUND","flight":"SKIP","lat":47.0,"lon":19.0,"alt_baro":"ground"},
       {"hex":"GROUND-GEOM","flight":"SKIP2","lat":47.0,"lon":19.0,"alt_baro":"ground","alt_geom":430},
       {"hex":"FAR","flight":"FAR1","lat":47.20,"lon":19.20,"alt_geom":32000,"category":"A3","t":"A21N","desc":"Airbus A321neo","r":"D-AABC","gs":400,"baro_rate":-500},
-      {"hex":"NEAR","flight":"NEAR1 ","lat":47.0005,"lon":19.0005,"alt_baro":12000,"category":"A7","t":"H60","desc":"","r":"N12345","gs":95,"baro_rate":0}
+      {"hex":"NEAR","flight":"NEAR1 ","lat":47.0005,"lon":19.0005,"alt_baro":12000,"category":"A7","t":"H60","desc":"","r":"N12345","gs":95,"track":271.5,"baro_rate":0}
     ]
   })json");
 
@@ -24,6 +24,7 @@ int main() {
   expectEqual("trimmed callsign", best.callsign, "NEAR1");
   expectEqual("type desc falls back", best.typeDesc, "H60");
   expectTrue("groundspeed present", best.hasGs);
+  expectTrue("track parsed", best.hasTrack && best.trackDeg == 271.5);
   expectTrue("vertical rate present", best.hasVrate);
   expectTrue("altitude fallback", best.altFt == 12000);
 
@@ -48,6 +49,7 @@ int main() {
   Plane localBest;
   expectTrue("local aircraft array found", parseOverheadAircraft(local, 47.0, 19.0, 130.0, localBest, 30) == FETCH_FOUND);
   expectEqual("local nearest hex", localBest.hex, "IN");
+  expectTrue("missing track", !localBest.hasTrack);
 
   Plane tooFar;
   expectTrue("radius excludes by ground distance", parseOverheadAircraft(local, 47.0, 19.0, 130.0, tooFar, 0.01) == FETCH_EMPTY);
