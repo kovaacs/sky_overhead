@@ -76,7 +76,6 @@ static inline String normalizeAircraftText(String s) {
 #if defined(ARDUINO)
   s.toUpperCase();
   s.replace(" ", "");
-  s.replace("·", "");
 #else
   std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
     return static_cast<char>(std::toupper(c));
