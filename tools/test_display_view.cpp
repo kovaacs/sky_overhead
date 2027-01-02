@@ -19,7 +19,6 @@ int main() {
   expectEqual("live title", live.title, "Airbus A320neo");
   expectEqual("live title fallback", live.titleFallback, "A20N");
   expectEqual("live identity", live.line1, "DLH4JA (D-AINZ)");
-  expectEqual("live airline", live.line2, "Lufthansa");
   expectEqual("live route from", live.routeFrom, "MUC");
   expectEqual("live route to", live.routeTo, "BUD");
   expectEqual("live motion", live.position, "FL330  ...  climb.  ...  421 kts");
@@ -43,8 +42,7 @@ int main() {
   retained.lastAircraft = "A20N";
   retained.lastType = "Airbus A320neo";
   retained.lastIdentity = "DLH4JA";
-  retained.lastSeen = "Lufthansa";
-  retained.lastAirline = "Lufthansa";
+  retained.lastSeen = "DLH4JA";
   retained.lastCategory = "A7";
   retained.lastFrom = "MUC";
   retained.lastTo = "BUD";
@@ -55,7 +53,6 @@ int main() {
   expectEqual("retained title", retainedView.title, "Airbus A320neo");
   expectEqual("retained title fallback", retainedView.titleFallback, "A20N");
   expectEqual("retained identity", retainedView.line1, "DLH4JA");
-  expectEqual("retained airline", retainedView.line2, "Lufthansa");
   expectEqual("retained route", retainedView.routeFrom + ">" + retainedView.routeTo, "MUC>BUD");
   expectEqual("retained motion", retainedView.position, "FL330");
   retained.lastGsKt = 421;

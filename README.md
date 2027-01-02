@@ -11,14 +11,14 @@
   <img src="https://raw.githubusercontent.com/kovaacs/sky_overhead/main/assets/sky-overhead-display.jpeg" width="640" alt="Sky Overhead running on a Seeed reTerminal E1001, displaying a nearby aircraft alongside temperature and humidity readings">
 </p>
 
-Sky Overhead turns a Seeed reTerminal E1001 into a quiet wall display for nearby aircraft. It shows the nearest aircraft's type, callsign, registration, airline, route, altitude, trend, and speed alongside indoor temperature and humidity.
+Sky Overhead turns a Seeed reTerminal E1001 into a quiet wall display for nearby aircraft. It shows the nearest aircraft's type, callsign, registration, route, altitude, trend, and speed alongside indoor temperature and humidity.
 
 The display wakes periodically, fetches current data, redraws when useful information changes, and returns to sleep. Temporary network failures leave the last good screen in place, and optional quiet hours pause aircraft checks overnight.
 
 ## Features
 
 - Nearest-aircraft data from a public ADS-B service, with an optional local receiver fallback
-- Callsign-based airline and route details
+- Callsign-based route details, showing the current leg of multi-stop routes
 - Configurable units, search radius, refresh timing, and quiet hours
 - QR link to more information about the displayed live or retained aircraft
 - Indoor temperature and humidity from the device's built-in sensor
@@ -91,7 +91,7 @@ If the public source successfully reports an empty sky, the local receiver is no
 
 Configuration is read from the microSD card. `config.txt` is ignored by Git to reduce the risk of publishing it accidentally, and the firmware does not send the Wi-Fi password to a data provider.
 
-The configured observer latitude and longitude are included in requests to `adsb.lol`. The optional local ADS-B receiver is queried only after a failed public aircraft request. Aircraft position and callsign are sent to `adsb.im` for route lookup **unencrypted over plain HTTP**, as its API requires, with a User-Agent naming this project's repository. Because the nearest aircraft is close to the observer, anyone on the network path can infer the approximate observer location from these requests and could alter the route response. A route fetched within the last 30 minutes is reused for the same flight instead of being looked up again.
+The configured observer latitude and longitude are included in requests to `adsb.lol`. The optional local ADS-B receiver is queried only after a failed public aircraft request. Aircraft position and callsign are sent to `adsb.im` for route lookup **unencrypted over plain HTTP**, as its API requires, with a User-Agent naming this project's repository. Because the nearest aircraft is close to the observer, anyone on the network path can infer the approximate observer location from these requests and could alter the route response. A route fetched within the last 30 minutes is reused for the same flight instead of being looked up again, except for multi-stop routes, whose current leg can change.
 
 HTTPS certificate verification is disabled in the current firmware to accommodate the embedded networking stack. Do not treat aircraft or route data as authenticated or safety-critical information.
 

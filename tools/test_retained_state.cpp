@@ -21,7 +21,7 @@ int main() {
   RetainedAircraftState state;
   Plane p = samplePlane();
   rememberLastSeen(state, p, "adsb.lol & adsb.im");
-  expectEqual("last seen prefers airline", state.lastSeen, "Lufthansa");
+  expectEqual("last seen callsign", state.lastSeen, "DLH4JA");
   expectEqual("route key", state.lastRouteKey, "DLH4JA");
   expectEqual("identity", state.lastIdentity, "DLH4JA (D-AINZ)");
   expectEqual("retained motion reformats", retainedMotionText(state, HGT_METRIC, SPD_KPH), "10058 m  ...  climb.  ...  780 km/h");
@@ -41,11 +41,9 @@ int main() {
   retained.routeOk = false;
   retained.fromCode = "";
   retained.toCode = "";
-  retained.airline = "";
   expectTrue("retained route applied", applyRetainedRouteIfSame(retained, state));
   expectEqual("retained from", retained.fromCode, "MUC");
   expectEqual("retained to", retained.toCode, "BUD");
-  expectEqual("retained airline", retained.airline, "Lufthansa");
 
   Plane other = retained;
   other.callsign = "OTHER";
@@ -54,10 +52,18 @@ int main() {
   expectTrue("other route not applied", !applyRetainedRouteIfSame(other, state));
   expectEqual("other route untouched", other.fromCode, "");
 
+  RetainedAircraftState multiStopState = state;
+  Plane multiStop = samplePlane();
+  multiStop.routeMultiStop = true;
+  rememberLastSeen(multiStopState, multiStop, "adsb.lol & adsb.im");
+  expectEqual("multi-stop leg kept for empty sky", multiStopState.lastFrom + ">" + multiStopState.lastTo, "MUC>BUD");
+  multiStop.routeOk = false;
+  expectTrue("multi-stop leg not reused", !applyRetainedRouteIfSame(multiStop, multiStopState));
+
   expectEqual(
     "found signature",
     foundRenderSignature(p, 1),
-    "A|1|A3|Lufthansa|DLH4JA (D-AINZ)|MUC|BUD|A20N|Airbus A320neo");
+    "A|1|A3|DLH4JA (D-AINZ)|MUC|BUD|A20N|Airbus A320neo");
 
   String aircraftSignature = foundRenderSignature(p, 1);
   Plane moved = p;
@@ -78,7 +84,7 @@ int main() {
   expectEqual(
     "retained signature",
     emptyRenderSignature(state, 0),
-    "A|0|A3|Lufthansa|DLH4JA (D-AINZ)|MUC|BUD|A20N|Airbus A320neo");
+    "A|0|A3|DLH4JA (D-AINZ)|MUC|BUD|A20N|Airbus A320neo");
   expectEqual(
     "live and retained signatures match",
     emptyRenderSignature(state, 1),

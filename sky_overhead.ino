@@ -1,7 +1,7 @@
 /*
  * Sky Overhead — reTerminal E1001 (ESP32-S3)  ·  wall-appliance build
  * ============================================================================
- * Shows the nearest aircraft (airline, route, type, altitude, speed)
+ * Shows the nearest aircraft (route, type, altitude, speed)
  * on the left, with an onboard room temperature/humidity panel on the right.
  * Designed to behave like an appliance: no per-minute flashing, a graceful empty sky,
  * it survives network glitches and stays quiet at night. Config is edited directly
@@ -127,13 +127,12 @@ namespace ui {
 
 // State that survives deep sleep but not a power cycle.
 RTC_DATA_ATTR char     rtcSig[352]     = "";   // signature of what's on screen
-RTC_DATA_ATTR char     rtcLastSeen[96] = "";   // airline/callsign of last plane
+RTC_DATA_ATTR char     rtcLastSeen[96] = "";   // callsign of last plane
 RTC_DATA_ATTR char     rtcLastFrom[8]  = "";   // origin IATA/ICAO code
 RTC_DATA_ATTR char     rtcLastTo[8]    = "";   // destination IATA/ICAO code
 RTC_DATA_ATTR char     rtcLastRouteKey[40] = ""; // callsign/hex used for retained route
 RTC_DATA_ATTR char     rtcLastAircraft[80] = ""; // aircraft type label
 RTC_DATA_ATTR char     rtcLastIdentity[96] = ""; // callsign + tail number
-RTC_DATA_ATTR char     rtcLastAirline[96] = ""; // airline of last plane
 RTC_DATA_ATTR char     rtcLastCategory[8] = ""; // ADS-B category for last icon choice
 RTC_DATA_ATTR char     rtcLastType[64] = "";   // aircraft type/description
 RTC_DATA_ATTR char     rtcLastReg[16]  = "";   // tail number / registration
@@ -313,7 +312,7 @@ static JsonDocument aircraftFilter() {
   JsonDocument filter;
   for (const char* arrayName : {"ac", "aircraft"}) {
     JsonObject f = filter[arrayName].add<JsonObject>();
-    for (const char* k : {"hex", "flight", "lat", "lon", "alt_baro", "alt_geom", "category", "t", "desc", "r", "gs", "baro_rate", "seen_pos", "seen"})
+    for (const char* k : {"hex", "flight", "lat", "lon", "alt_baro", "alt_geom", "category", "t", "desc", "r", "gs", "track", "baro_rate", "seen_pos", "seen"})
       f[k] = true;
   }
   return filter;
@@ -376,7 +375,6 @@ static Plane demoPlane() {
   p.callsign = "DLH4JA";
   p.hex = "3C65C2";
   p.category = "A3";
-  p.airline = "Lufthansa";
   p.fromCode = "MUC";
   p.toCode = "BUD";
   p.routeOk = true;
@@ -401,7 +399,6 @@ static RetainedAircraftState retainedStateFromRtc() {
   state.lastRouteKey = String(rtcLastRouteKey);
   state.lastAircraft = String(rtcLastAircraft);
   state.lastIdentity = String(rtcLastIdentity);
-  state.lastAirline = String(rtcLastAirline);
   state.lastCategory = String(rtcLastCategory);
   state.lastType = String(rtcLastType);
   state.lastReg = String(rtcLastReg);
@@ -422,7 +419,6 @@ static void writeRetainedStateToRtc(const RetainedAircraftState& state) {
   state.lastRouteKey.toCharArray(rtcLastRouteKey, sizeof(rtcLastRouteKey));
   state.lastAircraft.toCharArray(rtcLastAircraft, sizeof(rtcLastAircraft));
   state.lastIdentity.toCharArray(rtcLastIdentity, sizeof(rtcLastIdentity));
-  state.lastAirline.toCharArray(rtcLastAirline, sizeof(rtcLastAirline));
   state.lastCategory.toCharArray(rtcLastCategory, sizeof(rtcLastCategory));
   state.lastType.toCharArray(rtcLastType, sizeof(rtcLastType));
   state.lastReg.toCharArray(rtcLastReg, sizeof(rtcLastReg));
@@ -506,7 +502,6 @@ static void logLiveScreen(
   entry["left"]["title"] = left.title;
   entry["left"]["title_fallback"] = left.titleFallback;
   entry["left"]["line1"] = left.line1;
-  entry["left"]["line2"] = left.line2;
   entry["left"]["route_from"] = left.routeFrom;
   entry["left"]["route_to"] = left.routeTo;
   entry["left"]["position"] = left.position;
