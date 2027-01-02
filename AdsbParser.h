@@ -54,8 +54,9 @@ static inline FetchResult parseOverheadAircraft(
     const char* baroState = a["alt_baro"].as<const char*>();
     if (baroState && strcmp(baroState, "ground") == 0) continue;
     double altFt = altFeet(a["alt_geom"]);
-    if (altFt < 0) altFt = altFeet(a["alt_baro"]);
-    if (altFt < 0) continue;
+    double baroAltFt = altFeet(a["alt_baro"]);
+    if (isnan(altFt)) altFt = baroAltFt;
+    if (isnan(altFt)) continue;
 
     double lat = a["lat"], lon = a["lon"];
     double groundKm = haversineKm(observerLat, observerLon, lat, lon);
@@ -72,6 +73,7 @@ static inline FetchResult parseOverheadAircraft(
     best.lat = lat;
     best.lon = lon;
     best.altFt = altFt;
+    best.baroAltFt = baroAltFt;
     best.typeCode = jsonText(a["t"]);
     best.typeDesc = jsonText(a["desc"]);
     if (!best.typeDesc.length()) best.typeDesc = best.typeCode;

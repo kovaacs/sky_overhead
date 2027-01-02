@@ -5,9 +5,7 @@
 #include "Aircraft.h"
 
 static inline double altFeet(JsonVariantConst v) {
-  if (v.isNull()) return -1;
-  if (v.is<const char*>()) return -1;
-  return v.as<double>();
+  return v.is<double>() ? v.as<double>() : NAN;
 }
 
 static inline String jsonText(JsonVariantConst v) {
