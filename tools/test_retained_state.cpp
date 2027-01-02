@@ -27,6 +27,16 @@ int main() {
   expectEqual("retained motion reformats", retainedMotionText(state, HGT_METRIC, SPD_KPH), "10058 m  ...  climb.  ...  780 km/h");
   expectEqual("source", state.lastSource, "adsb.lol & adsb.im");
 
+  RetainedAircraftState altitudeState;
+  Plane offset = samplePlane();
+  offset.altFt = 35100;
+  offset.baroAltFt = 37000;
+  rememberLastSeen(altitudeState, offset, "");
+  expectEqual("retained flight level", retainedMotionText(altitudeState, HGT_FTFL, SPD_KTS), "FL370  ...  climb.  ...  421 kts");
+  offset.baroAltFt = NAN;
+  rememberLastSeen(altitudeState, offset, "");
+  expectEqual("retained altitude without barometric", retainedMotionText(altitudeState, HGT_FTFL, SPD_KTS), "35100 ft  ...  climb.  ...  421 kts");
+
   Plane retained = samplePlane();
   retained.routeOk = false;
   retained.fromCode = "";

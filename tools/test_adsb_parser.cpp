@@ -77,6 +77,25 @@ int main() {
   expectTrue("stale local positions ignored", parseOverheadAircraft(stale, 47.0, 19.0, 130.0, fresh, 30) == FETCH_FOUND);
   expectEqual("fresh aircraft selected over stale closer aircraft", fresh.hex, "FRESH");
 
+  auto parseOne = [](const char* json, Plane& plane) {
+    JsonDocument one;
+    expectTrue("altitude test JSON parses", !deserializeJson(one, json));
+    return parseOverheadAircraft(one, 52.5, 13.4, 0, plane);
+  };
+  Plane alt;
+  expectTrue("negative barometric altitude found", parseOne(R"json({"ac":[{"hex":"a","lat":52.5,"lon":13.4,"alt_baro":-100,"gs":90}]})json", alt) == FETCH_FOUND);
+  expectTrue("negative barometric altitude kept", alt.altFt == -100 && alt.baroAltFt == -100);
+  expectTrue("negative geometric altitude found", parseOne(R"json({"ac":[{"lat":52.5,"lon":13.4,"alt_baro":-225,"alt_geom":-75}]})json", alt) == FETCH_FOUND);
+  expectTrue("negative geometric altitude preferred", alt.altFt == -75 && alt.baroAltFt == -225);
+  expectTrue("both altitudes found", parseOne(R"json({"ac":[{"lat":52.5,"lon":13.4,"alt_baro":37000,"alt_geom":35100}]})json", alt) == FETCH_FOUND);
+  expectTrue("distance uses geometric altitude", fabs(alt.slantKm - 35100 * 0.3048 / 1000) < 1e-6);
+  expectEqual("label uses barometric altitude", motionText(alt, HGT_FTFL, SPD_KTS), "FL370");
+  expectTrue("geometric only found", parseOne(R"json({"ac":[{"lat":52.5,"lon":13.4,"alt_geom":35100}]})json", alt) == FETCH_FOUND);
+  expectEqual("no flight level from geometric altitude", motionText(alt, HGT_FTFL, SPD_KTS), "35100 ft");
+  expectTrue("ground excluded", parseOne(R"json({"ac":[{"lat":52.5,"lon":13.4,"alt_baro":"ground","alt_geom":-75}]})json", alt) == FETCH_EMPTY);
+  expectTrue("missing altitude excluded", parseOne(R"json({"ac":[{"lat":52.5,"lon":13.4}]})json", alt) == FETCH_EMPTY);
+  expectTrue("non-numeric altitude excluded", parseOne(R"json({"ac":[{"lat":52.5,"lon":13.4,"alt_baro":"unknown","alt_geom":null}]})json", alt) == FETCH_EMPTY);
+
   std::cout << "adsb parser tests passed\n";
   return 0;
 }

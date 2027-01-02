@@ -47,6 +47,7 @@ int main() {
   retained.lastFrom = "MUC";
   retained.lastTo = "BUD";
   retained.lastAltFt = 33000;
+  retained.lastBaroAltFt = 33000;
   LeftColumnView retainedView = makeRetainedAircraftView(retained, HGT_FTFL, SPD_KTS, icons);
   expectEqual("retained glyph", retainedView.glyph, 2);
   expectEqual("retained title", retainedView.title, "Airbus A320neo");

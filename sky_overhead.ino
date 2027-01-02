@@ -138,6 +138,7 @@ RTC_DATA_ATTR char     rtcLastType[64] = "";   // aircraft type/description
 RTC_DATA_ATTR char     rtcLastReg[16]  = "";   // tail number / registration
 RTC_DATA_ATTR char     rtcLastSource[48] = ""; // sources for the retained aircraft view
 RTC_DATA_ATTR double   rtcLastAltFt = 0;
+RTC_DATA_ATTR double   rtcLastBaroAltFt = NAN;
 RTC_DATA_ATTR double   rtcLastGsKt = 0;
 RTC_DATA_ATTR double   rtcLastVrateFpm = 0;
 RTC_DATA_ATTR bool     rtcLastHasGs = false;
@@ -381,6 +382,7 @@ static Plane demoPlane() {
   p.typeDesc = "Airbus A320neo";
   p.reg = "D-AINB";
   p.altFt = 33000;
+  p.baroAltFt = 33000;
   p.slantKm = 8.2;
   p.gsKt = 421;
   p.vrateFpm = 850;
@@ -402,6 +404,7 @@ static RetainedAircraftState retainedStateFromRtc() {
   state.lastReg = String(rtcLastReg);
   state.lastSource = String(rtcLastSource);
   state.lastAltFt = rtcLastAltFt;
+  state.lastBaroAltFt = rtcLastBaroAltFt;
   state.lastGsKt = rtcLastGsKt;
   state.lastVrateFpm = rtcLastVrateFpm;
   state.lastHasGs = rtcLastHasGs;
@@ -421,6 +424,7 @@ static void writeRetainedStateToRtc(const RetainedAircraftState& state) {
   state.lastReg.toCharArray(rtcLastReg, sizeof(rtcLastReg));
   state.lastSource.toCharArray(rtcLastSource, sizeof(rtcLastSource));
   rtcLastAltFt = state.lastAltFt;
+  rtcLastBaroAltFt = state.lastBaroAltFt;
   rtcLastGsKt = state.lastGsKt;
   rtcLastVrateFpm = state.lastVrateFpm;
   rtcLastHasGs = state.lastHasGs;

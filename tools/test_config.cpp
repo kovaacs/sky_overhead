@@ -96,6 +96,19 @@ int main() {
   expectTrue("missing equals ignored", !applyConfigLine(lineCfg, lineRuntime, "SPEED kts"));
   expectEqual("ignored line preserves speed", lineCfg.speed, SPD_MPH);
 
+  // Values without a number leave the setting unchanged instead of clamping.
+  for (const char* value : {"", "abc"}) {
+    Settings invalidCfg;
+    applyConfigLine(invalidCfg, lineRuntime, std::string("RADIUS=") + value);
+    applyConfigLine(invalidCfg, lineRuntime, std::string("BUSY=") + value);
+    expectEqual("unparseable radius keeps default", invalidCfg.radius, 30);
+    expectEqual("unparseable busy keeps default", invalidCfg.busy, 60);
+  }
+  applyConfigLine(lineCfg, lineRuntime, "RADIUS=50km");
+  applyConfigLine(lineCfg, lineRuntime, "BUSY=90s");
+  expectEqual("radius numeric prefix", lineCfg.radius, 50);
+  expectEqual("busy numeric prefix", lineCfg.busy, 90);
+
   RuntimeConfig invalidRuntime;
   applyConfigValue(cfg, invalidRuntime, "SSID", "wifi");
   applyConfigValue(cfg, invalidRuntime, "TZ", "UTC0");

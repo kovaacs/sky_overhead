@@ -20,6 +20,7 @@ inline Plane samplePlane() {
   p.typeDesc = "Airbus A320neo";
   p.reg = "D-AINZ";
   p.altFt = 33000;
+  p.baroAltFt = 33000;
   p.slantKm = 8.2;
   p.gsKt = 421;
   p.vrateFpm = 850;

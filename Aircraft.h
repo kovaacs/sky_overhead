@@ -25,6 +25,7 @@ struct Plane {
   String callsign, hex, category, typeCode, typeDesc, reg;
   String fromCode, toCode;
   double lat = 0, lon = 0, altFt = 0;
+  double baroAltFt = NAN;  // pressure altitude for flight levels; NAN if not reported
   double slantKm = 0;
   double gsKt = 0, trackDeg = 0, vrateFpm = 0;
 };
@@ -42,12 +43,12 @@ static inline String trimCopy(String s) {
   return s;
 }
 
-static inline String altStr(double ft, HeightUnit height) {
+static inline String altStr(double ft, double baroFt, HeightUnit height) {
   char b[24];
   if (height == HGT_METRIC)
     snprintf(b, sizeof(b), "%.0f m", ft * 0.3048);
-  else if (ft >= 10000)
-    snprintf(b, sizeof(b), "FL%.0f", ft / 100.0);
+  else if (baroFt >= 10000)
+    snprintf(b, sizeof(b), "FL%.0f", baroFt / 100.0);
   else
     snprintf(b, sizeof(b), "%.0f ft", ft);
   return String(b);
@@ -122,7 +123,7 @@ static inline void appendMotionPart(String& text, const String& part) {
 
 static inline String motionText(const Plane& p, HeightUnit height, SpeedUnit speed) {
   String text;
-  appendMotionPart(text, altStr(p.altFt, height));
+  appendMotionPart(text, altStr(p.altFt, p.baroAltFt, height));
   if (p.hasVrate) appendMotionPart(text, trendWord(p.vrateFpm));
   if (p.hasGs) appendMotionPart(text, speedStr(p.gsKt, speed));
   return text;
